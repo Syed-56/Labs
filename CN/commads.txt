@@ -1,0 +1,107 @@
+ACL
+ip access-list extended list1
+deny icmp src-ip src-wildcard dest-ip dest-wildcard echo/eq port
+permit ip any any
+exit 
+interface fa 0/0
+ip access-group list1 in
+exit
+
+RIP
+router rip 
+version 2
+network ip-addr
+no auto summary
+exit
+
+OSPF
+router ospf 1/2/3
+network ip-addr wildcard area 0
+passive-interface fa0/0 (sometimes)
+exit
+show ip route
+show ip ospf neighbours
+
+BGP
+router bgp 1/2/3
+neighbor ip-neighbour remote-as 2
+network ip-addr mask [mask]
+exit
+show ip bgp summary
+show ip bgp neighbours
+
+NAT
+1 static :-
+ip nat inside source static inside-addr outside-addr
+interface fa0/0
+ip nat inside
+interface se0/2
+ip nat outside
+exit
+
+2 dynamic :-
+ip nat pool poolname
+access-list permit ip-poolstart ip-poolend netmask [mask]
+ip nat inside source list 1 pool poolname
+interface fa0/0
+ip nat inside
+interface se0/2
+ip nat outside
+exit
+
+3 pat/nat overload :-
+access-list permit ip ip-addr wildcard 
+ip nat inside source list 1 interface se0/2 overload
+interface fa0/0
+ip nat inside
+interface se0/2
+ip nat outside
+exit
+
+VLAN
+on all switches:-
+vlan 10
+name dep10
+vlan 20
+name dep20
+
+on vlan10 switch:-
+interface fa0/0
+switchport mode trunk
+interface range fa0/1-4
+switchport mode access
+switchport access vlan 10
+
+repeat for vlan20 switch
+for router:-
+int fa 0/0.10
+encapsulation dot1q 10
+ip add ip-addr mask
+int fa 0/0.20
+encapsulation dot1q 20
+ip add ip-addr mask
+exit
+show vlan brief
+show interface trunk
+
+Telnet
+hostname R1
+enable secret cisco
+username admin secret admin123
+line vty 0 4
+transport input telnet
+login local
+exit
+
+SSH
+hostname R1
+ip domain-name sultan.com
+username admin secret admin123
+enable secret cisco
+crypto key generate rsa
+1024
+ip ssh version 2
+line vty 0 4
+transport input ssh
+login local
+exit
